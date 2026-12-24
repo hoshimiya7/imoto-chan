@@ -1,13 +1,31 @@
+<!-- ================= 2027 TEMPLATE (using part of 2025) (animation 11 + wobble) complete fully responsive - added to xmas too ================= -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
 <title>2027 Memories</title>
+
 <link rel="stylesheet" href="styles.css">
 
 <style>
-/* ================= GLOBAL & MOBILE BASICS ================= */
+/* =========================================================
+   GLOBAL SAFETY — PREVENT HORIZONTAL SCROLL
+========================================================= */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden !important;
+}
+
+@media (max-width: 900px) {
+  body {
+    touch-action: pan-y;
+  }
+}
+
+/* ================= MOBILE RESPONSIVENESS ================= */
 @media (max-width: 768px) {
   body { font-size: 14px; }
   h1 { font-size: 1.5rem; }
@@ -16,358 +34,761 @@
   .back-btn, .logout-btn { font-size: 1rem; padding: 8px 12px; }
 }
 
+/* Ensure photo modal fits mobile */
 .photo-modal img#photoViewer {
   max-width: 95vw;
   max-height: 90vh;
   object-fit: contain;
 }
 
-/* ================= KINETIC GALLERY — DESKTOP ================= */
-.kinetic-gallery {
-  position: relative;
-  width: 100%;
-  height: 80vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  perspective: 2000px;
+/* =========================================================
+   CARD PAGE BASE
+========================================================= */
+#cardPage, #christmasCardPage {
+  overflow-x: hidden !important;
 }
 
-.kinetic-anchor {
-  position: absolute;
-  width: 300px;
-  aspect-ratio: 1429/2000;
-  transform-style: preserve-3d;
-  transform: translate3d(var(--tx), 0, var(--tz)) rotateY(var(--ry));
-  animation: drift 5s ease-in-out infinite alternate;
-  z-index: var(--zi);
+/* ================= CARD CONTAINERS ================= */
+#cardPage .birthday-card-container,
+#christmasCardPage .birthday-card-container {
+  aspect-ratio: 1429 / 2000;
+  max-width: 300px;
+  width: auto;
+  height: auto;
 }
 
-.kinetic-anchor:nth-child(1) { --tx: -220px; --tz: -150px; --ry: 25deg;  --zi: 1; animation-delay: 0s; }
-.kinetic-anchor:nth-child(2) { --tx: 0px;    --tz: 0px;    --ry: 0deg;   --zi: 2; animation-delay: -1.5s; }
-.kinetic-anchor:nth-child(3) { --tx: 220px;  --tz: -150px; --ry: -25deg; --zi: 1; animation-delay: -3s; }
+/* =========================================================
+   MOBILE — PORTRAIT
+========================================================= */
+@media (max-width: 900px) and (orientation: portrait) {
 
-.kinetic-card {
-  width: 100%; height: 100%;
-  background-size: cover; background-position: center;
-  border-radius: 15px;
-  box-shadow: 0 20px 50px rgba(194, 79, 156, 0.6);
-  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-  cursor: pointer;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.kinetic-anchor:hover .kinetic-card {
-  transform: translate3d(0, 0, 300px) rotateY(calc(var(--ry) * -1));
-}
-
-/* ================= MOBILE SNAP & OVERLAP — FINAL CENTERING ================= */
-/* 📱 Portrait Fix based on 2024 Logic */
-@media (max-width:900px) and (orientation: portrait){
-
-  #cardPage {
+  #cardPage.scroll-page,
+  #christmasCardPage.scroll-page {
     display: flex;
     flex-direction: column;
-    height: 100dvh; 
-    overflow: hidden;
+    /*min-height: 100vh;*/
+    height: 100vh;
+    overflow: visible;
   }
 
   .card-header {
-    flex: 0 0 auto;
-    text-align: center;
-    padding: 10px 0;
-    z-index: 5;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    background: rgba(206, 176, 255, 0.205);
+    backdrop-filter: blur(6px);
+
+    /*padding: 12px 0;*/
+    /* 👇 ADD / REPLACE THESE */
+    padding-top: calc(env(safe-area-inset-top) + 20px);
+    padding-bottom: 12px;
   }
 
-  .kinetic-gallery {
+  .birthday-card-wrapper {
     flex: 1 1 auto;
+    overflow-y: auto; /*only scroll area*/
+    overflow-x: hidden;
+
+    padding-top: 24px; /* Space below header*/
+    padding-bottom: 60px;
+
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
-    /* Remove gap to let margins/spacers handle it */
-    /*gap: 0; */
-    overflow-x: auto;
-    overflow-y: hidden;
+    justify-content: center; /* 👈 CENTERING RESTORED */
+    gap: 20px;
+
+    /*padding: 40px 0 60px;*/
+    /*overflow-y: auto;*/
+    /*overflow-x: visible;*/
     scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
-    /*padding: 0;*/
-    margin-top: 15px;
-    box-sizing: border-box;
-    perspective: none; /* Disable 3D for cleaner mobile snap */
-    scrollbar-width: none;
+    perspective: 2000px;
   }
-  .kinetic-gallery::-webkit-scrollbar { display: none; }
 
-  /* These create the "Rebounce" effect to center */
-  .kinetic-gallery::before,
-  .kinetic-gallery::after {
+  /* Controlled extra scroll */
+  .birthday-card-wrapper::after {
     content: "";
-    flex: 0 0 calc(50vw - 130px); /* 130px is half of your 260px card */
+    display: block;
+    /*height: 35vh;*/
+    height: 0; /*change to add height to card vertical scroll*/
+    flex-shrink: 0;
   }
 
-  .kinetic-anchor {
-    flex: 0 0 auto;
-    width: 180px; /* Your mobile card width */
-    height: auto;
-    aspect-ratio: 1429/2000;
-    scroll-snap-align: center;
-    position: relative;
-    transform: none !important;
-    animation: none !important;
-    /* Use small negative margins here if you still want a slight overlap */
-    margin: 0 -20px; 
-    z-index: 1;
+  #cardPage .birthday-card-container, #christmasCardPage .birthday-card-container {
+    width: 70vw;
+    max-width: 320px;
   }
-
-  /* FIX: The first card needs the spacer PLUS the overlap amount to not be cut off */
-  .kinetic-anchor:first-child {
-    margin-left: calc(50vw - 130px + 450px) !important;
-  }
-
-  /* FIX: The last card needs the spacer PLUS the overlap amount to reach center */
-  .kinetic-anchor:last-child {
-    margin-right: calc(50vw - 130px + 40px) !important;
-  }
-
-  .kinetic-anchor:active { z-index: 10; }
-
 }
 
-/* LANDSCAPE FIX */
-/*@media (orientation: landscape) {
-  #cardPage { min-height: 420px; }
-  .kinetic-anchor { 
-    flex: 0 0 200px; 
-    margin: 0 -30px; 
+/* =========================================================
+   MOBILE — LANDSCAPE
+========================================================= */
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #cardPage,
+  #christmasCardPage {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow-x: visible;
+    overflow-y: auto;
   }
-  .kinetic-anchor:first-child { margin-left: calc(50vw - 100px + 30px) !important; }
-  .kinetic-anchor:last-child { margin-right: calc(50vw - 100px + 30px) !important; }
+
+  :root {
+    --card-h: 260px;
+    --card-w: calc(var(--card-h) * 1429 / 2000);
+  }
+
+  .birthday-card-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    padding: 10px 12px;
+  }
+
+  .birthday-card-wrapper::before,
+  .birthday-card-wrapper::after {
+    content: "";
+    flex: 0 0 calc((100vw - var(--card-w)) / 2);
+  }
+
+  /*#cardPage .birthday-card-container {
+    height: 260px;
+    scroll-snap-align: center;
+  }*/
+
+  #cardPage .birthday-card-container, #christmasCardPage .birthday-card-container {
+    height: var(--card-h);
+    width: var(--card-w);
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}
+
+/* =========================================================
+   DESKTOP — CENTERED APERTURE LAYOUT
+========================================================= */
+@media (min-width: 901px) {
+  html,
+  body {
+    height: 100vh;
+    overflow-y: hidden;
+  }
+
+  #cardPage, #christmasCardPage {
+    height: 65vh; /*change to change height of centre card page*/
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;  /* vertical center */
+    align-items: center;      /* horizontal center */
+  }
+
+  #cardPage .birthday-card-wrapper, #christmasCardPage .birthday-card-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    
+    /* Let wrapper size to content */
+    height: auto;
+    min-height: 400px;
+    max-height: 80vh; /* optional, keeps it from getting too tall */
+
+    perspective: 2000px;
+    overflow: visible; /* so cards can scale without clipping */
+  }
+}
+
+
+/* =========================================================
+   CARD APPEARANCE
+========================================================= */
+#cardPage .birthday-card-container, #christmasCardPage .birthday-card-container {
+  position: relative;
+  width: 200px;
+  cursor: pointer;
+  z-index: 2;
+
+  opacity: 0;
+  transform: translateZ(-1000px) rotateY(90deg) scale(0);
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              opacity 0.4s;
+}
+
+/*@media (max-width: 900px) {
+  #cardPage .birthday-card-container {
+    width: 120px;
+  }
 }*/
 
-/* LANDSCAPE FIX */
-@media (max-width:900px) and (orientation: landscape){
-
-  #cardPage {
-    display: flex;
-    flex-direction: column;
-    /* CHANGE: Allow height to grow and page to scroll vertically */
-    height: auto; 
-    min-height: 100dvh; 
-    overflow-y: auto; 
-    overflow-x: hidden;
-    /* FIX: Ensure content starts below the status bar/notch */
-    padding-top: env(safe-area-inset-top, 10px);
-  }
-
-  .card-header {
-    flex: 0 0 auto;
-    text-align: center;
-    /* FIX: Reduced padding and ensured z-index doesn't hide text */
-    padding: 150px 0 15px 0; /*change 150px to push header down from top so it's visible*/
-    position: relative; 
-    width: 100%;
-  }
-
-  .card-header h1 {
-    font-size: 1.3rem; /* Slightly smaller for landscape */
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  .kinetic-gallery {
-    /* FIX: Reduced from 450px to ensure it doesn't push the header up */
-    flex: 0 0 380px; 
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0; /*added*/
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-behavior: smooth; /*added*/
-    scroll-snap-type: x mandatory;
-    margin-top: 15px; /* Space between header and cards */
-    padding: 0; /* Ensure no internal padding is adding space */
-    scrollbar-width: none;
-  }
-  .kinetic-gallery::-webkit-scrollbar { display: none; }
-
-  /* Centers a 140px card */
-  /*.kinetic-gallery::before,
-  .kinetic-gallery::after {
-    content: "";
-    flex: 0 0 calc(50vw -70px); 
-  }*/
-
-  /* REMOVE ::before and ::after for landscape to prevent double-spacing */
-  /*.kinetic-gallery::before,
-  .kinetic-gallery::after {
-    display: none;
-  }*/
-
-  /* KILL pseudo-elements completely for landscape */
-  .kinetic-gallery::before,
-  .kinetic-gallery::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  .kinetic-anchor {
-    flex: 0 0 auto;
-    width: 200px; /*Change this to adjust size of cards*/
-    height: auto;
-    aspect-ratio: 1429/2000;
-    scroll-snap-align: center;
-    position: relative;
-    transform: none !important;
-    animation: none !important;
-    margin: 0 -20px; 
-    z-index: 1;
-  }
-
-  /* Syncing the spacers with your portrait fix logic */
-  /* FIX: Spacer logic for 200px width (50vw - 100px) */
-  .kinetic-anchor:first-child {
-    /* (Half Screen - Half Card Width (changed 70 to 100) + Overlap Offset) */
-    margin-left: calc(50vw - 100px + 20px) !important;
-  }
-
-  .kinetic-anchor:last-child {
-    /* This creates the stop point. If there is still too much space on right of scroll, 
-       reduce the 20px or the 100px until it feels tight. */
-    margin-right: calc(50vw - 100px - 100px) !important;
-  }
-
-  .kinetic-anchor:active { z-index: 10; }
+.card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 4px solid white;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
 
-@keyframes drift {
-  from { margin-top: -20px; }
-  to { margin-top: 20px; }
+/* =========================================================
+   FLASH EFFECT
+========================================================= */
+.aperture-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%);
+  transform: scale(0);
+  pointer-events: none;
+  z-index: 999;
 }
+
+@keyframes flashBurst {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.run-flash {
+  animation: flashBurst 0.6s ease-out forwards;
+}
+
+/* =========================================================
+   APERTURE + WOBBLE ANIMATION
+========================================================= */
+@keyframes apertureEntranceAndWobble {
+  0% { opacity: 0; transform: translateZ(-1000px) rotateY(90deg) scale(0); }
+  20% { opacity: 1; transform: translateZ(0) rotateY(0) scale(1); }
+  40% { transform: translateZ(30px) rotateY(4deg) translateY(-10px); }
+  60% { transform: translateZ(0); }
+  80% { transform: translateZ(30px) rotateY(-4deg) translateY(-10px); }
+  100% { transform: translateZ(0); }
+}
+
+#cardPage .birthday-card-container.aperture-in, #christmasCardPage .birthday-card-container.aperture-in {
+  opacity: 1 !important;
+  animation: apertureEntranceAndWobble 5s ease-in-out infinite;
+}
+
+/* Pause wobble on hover */
+#cardPage .birthday-card-container:hover, #christmasCardPage .birthday-card-container:hover {
+  animation-play-state: paused !important;
+  transform: scale(1.1) translateY(-20px) translateZ(100px) !important;
+  z-index: 100;
+}
+
+
+
 </style>
+
 </head>
+
 <body>
 
+<!-- ================= AUDIO ================= -->
 <audio id="birthdayAudio" src="Images/birthday.mp3" loop></audio>
 <audio id="christmasAudio" src="Images/christmas.mp3" loop></audio>
 
+
+<!-- ================= EFFECT LAYERS ================= -->
 <div id="snow" class="effect-layer"></div>
 <div id="fireworks" class="effect-layer"></div>
 
+
+<!-- ================= HOME ================= -->
 <div class="card page" id="home" style="display:block;">
   <h1>2027</h1>
+  <p>Select an event:</p>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+
   <div class="tiles">
     <div class="tile" onclick="openBirthday()">🎂 Birthday</div>
     <div class="tile" onclick="openChristmas()">🎄 Christmas</div>
   </div>
-  <button class="logout-btn" onclick="logout()">Logout</button>
+
+  <button class="back-btn" onclick="goDashboard()">Back</button>
 </div>
 
+
+<!-- ================= BIRTHDAY ================= -->
 <div class="card page" id="cardPage" style="display:none;">
     <div class="card-header">
         <h1>2027 Birthday 🎂</h1>
         <button class="back-btn" onclick="goHome()">Back</button>
     </div>
-    <div class="kinetic-gallery" id="birthdayGallery"></div>
+
+    <div class="aperture-flash" id="bdayFlash"></div>
+
+    <div class="birthday-card-wrapper" id="bdayWrapper">
+        </div>
 </div>
 
+<!-- ================= CHRISTMAS CARD PAGE 2025 ================= -->
 <div class="card page" id="christmasCardPage" style="display:none;">
+  <!-- Stationary header -->
   <div class="card-header">
-    <h1>2027 Christmas 💌</h1>
+    <h1>2027 Christmas 🎄</h1>
     <button class="back-btn" onclick="goHome()">Back</button>
   </div>
+
+  <div class="aperture-flash" id="xmasFlash"></div>
+
+  <div class="birthday-card-wrapper" id="xmasWrapper"></div>
+
 </div>
 
-<div class="photo-modal" id="photoModal" style="display:none;">
+
+
+
+<!-- ================= PHOTO MODAL (same as 2022) ================= -->
+<div class="photo-modal" id="photoModal">
   <span class="photo-close" onclick="closePhoto()">✕</span>
   <button class="nav prev" onclick="prevPhoto()">❮</button>
   <img id="photoViewer">
   <button class="nav next" onclick="nextPhoto()">❯</button>
 </div>
 
-<script>
-const bdayImages = [
-  'Images/Birthday_2024_1.png', 
-  'Images/Birthday_2024_2.png', 
-  'Images/Birthday_2024_3.png'
-];
+<!--<script src="auth.js"></script>-->
 
-let photos = [];
-let photoIndex = 0;
-const photoModal = document.getElementById("photoModal");
-const photoViewer = document.getElementById("photoViewer");
+<script>
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+const snow = document.getElementById("snow");
+const fireworks = document.getElementById("fireworks");
+
+const bdayAudio = document.getElementById("birthdayAudio");
+const xmasAudio = document.getElementById("christmasAudio");
+
+let snowInterval = null;
+
+
+
+/* =====================================================
+   PAGE CONTROL
+===================================================== */
+
+/*function hideAll(){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  stopEffects();
+}*/
 
 function hideAll(){
-  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  document.querySelectorAll(".page").forEach(p=>{
+    p.style.display="none";
+    p.classList.remove("scroll-page"); // ✅ cleanup
+  });
   stopEffects();
 }
 
+
 function goHome(){
   hideAll();
-  document.body.classList.remove("birthday-bg", "christmas-bg");
+  document.body.classList.remove("christmas-bg");
+  document.body.classList.remove("birthday-bg");
   document.getElementById("home").style.display="block";
 }
 
-function openBirthday(){
-  hideAll();
-  document.body.classList.add("birthday-bg");
-  document.getElementById("cardPage").style.display="block";
-  initKineticGallery();
-  document.getElementById("birthdayAudio").play();
+function goDashboard(){
+  window.location.href = "index.html";
 }
 
-function initKineticGallery() {
-  const container = document.getElementById("birthdayGallery");
-  container.innerHTML = ""; 
-  photos = bdayImages.map(src => ({ src: src }));
+function logout(){
+  sessionStorage.clear();
+  localStorage.clear();
+  window.location.replace("login.html");
+}
 
-  bdayImages.forEach((src, idx) => {
-    const anchor = document.createElement("div");
-    anchor.className = "kinetic-anchor";
+/* =====================================================
+   OPEN SECTIONS
+===================================================== */
+
+/*function openBirthday(){
+  hideAll();
+
+  document.body.classList.add("birthday-bg"); // 👈 add this
+  document.getElementById("cardPage").style.display="block";
+
+  bdayAudio.play();
+  startFireworks();
+
+}*/
+
+/*function openChristmas(){
+  hideAll();
+
+  document.body.classList.add("christmas-bg");
+  document.getElementById("christmasCardPage").style.display="block";
+
+  xmasAudio.play();
+  startSnow();
+
+}*/
+
+
+
+/* =====================================================
+   STOP EVERYTHING WHEN LEAVING PAGE  ⭐
+===================================================== */
+
+function stopEffects(){
+
+  /* Fireworks */
+  if(fireworksInterval){
+    clearInterval(fireworksInterval);
+    fireworksInterval = null;
+  }
+  fireworks.innerHTML="";
+  fireworks.style.display="none";
+
+  /* snow */
+  if(snowInterval){
+    clearInterval(snowInterval);
+    snowInterval = null;
+  }
+  snow.innerHTML="";
+  snow.style.display="none";
+
+  /* audio */
+  bdayAudio.pause();
+  xmasAudio.pause();
+  bdayAudio.currentTime=0;
+  xmasAudio.currentTime=0;
+
+  /* stop video */
+  const iframe = document.getElementById("driveVideo");
+  if(iframe) iframe.src = iframe.src;
+
+}
+
+let fireworksInterval = null;
+
+function startFireworks(){
+  const fireworks = document.getElementById("fireworks");
+  fireworks.style.display = "block";
+
+  const colors = ["#ff3838","#ff9f1a","#32ff7e","#18dcff","#7d5fff","#fffa65"];
+
+  fireworksInterval = setInterval(() => {
+    const fX = Math.random() * 100; // anywhere across width
+    const fY = 20 + Math.random() * 60; // slightly top to center
+
+    const particleCount = 15 + Math.floor(Math.random()*25);
+
+    for(let i=0;i<particleCount;i++){
+      const p = document.createElement("div");
+      p.className = "firework-particle";
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      p.style.background = color;
+      p.style.width = "6px"; // bigger particles
+      p.style.height = "6px"; // bigger particles
+      p.style.left = fX + "vw";
+      p.style.top = fY + "vh";
+
+      fireworks.appendChild(p);
+
+      const angle = Math.random() * 2 * Math.PI;
+      const distance = 15 + Math.random() * 50; // wider spread
+      const duration = 1200 + Math.random()*800;
+
+      // Animate particle with trailing glow using keyframes
+      p.animate([
+        { transform: "translate(0,0)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle)*distance}vw, ${Math.sin(angle)*distance}vh)`, opacity: 0 }
+      ],{
+        duration: duration,
+        easing: "ease-out",
+        fill: "forwards"
+      });
+
+      setTimeout(()=>p.remove(), duration);
+    }
+
+  }, 400); // burst interval
+}
+
+/* =====================================================
+   SNOW (same as your Christmas)
+===================================================== */
+
+function startSnow(){
+
+  snow.style.display="block";
+
+  snowInterval=setInterval(()=>{
+
+    const s=document.createElement("div");
+    s.innerHTML="❄";
+    s.style.position="absolute";
+    s.style.left=Math.random()*100+"vw";
+    s.style.animation="fallSnow 5s linear forwards";
+
+    snow.appendChild(s);
+
+    setTimeout(()=>s.remove(),5000);
+
+  },150);
+}
+
+/* =====================================================
+   PHOTO VIEWER (shared like 2022)
+===================================================== */
+
+const photoModal = document.getElementById("photoModal");
+const photoViewer = document.getElementById("photoViewer");
+
+let photos = [];
+let photoIndex = 0;
+
+/* open from any card-photo automatically */
+/* UPDATED */
+document.addEventListener("click", e => {
+    const img = e.target.closest(".card-photo");
+    if (!img) return;
+
+    // Determine which page we are on to gather the correct set of photos
+    const parentPage = img.closest(".page");
+    if (!parentPage) return;
+
+    // Grab ALL photos on the current active page so the arrows can cycle through them
+    photos = Array.from(parentPage.querySelectorAll(".card-photo"));
     
-    const card = document.createElement("div");
-    card.className = "kinetic-card";
-    card.style.backgroundImage = `url('${src}')`; // Ensure single quotes around path
-    
-    card.onclick = () => {
-        photoIndex = idx;
+    // Find the index of the clicked image
+    photoIndex = photos.indexOf(img);
+
+    if (photoIndex !== -1) {
         showPhoto(photoIndex);
         photoModal.style.display = "flex";
-    };
+    }
+});
 
-    anchor.appendChild(card);
-    container.appendChild(anchor);
-  });
+function showPhoto(i){
+  photoViewer.src = photos[i].src;
+}
 
-  // --- ADD THIS STARTUP CENTERING LOGIC ---
-  if (window.innerWidth <= 900) {
-    setTimeout(() => {
-        const container = document.getElementById("birthdayGallery");
-        const cards = container.querySelectorAll('.kinetic-anchor');
-        if (cards[1]) {
-            // This is the most reliable way to trigger the "bounce" on load
-            const targetX = cards[1].offsetLeft - (container.offsetWidth / 2) + (cards[1].offsetWidth / 2);
-            container.scrollTo({ left: targetX, behavior: 'smooth' });
-        }
-    }, 300); // Small delay to ensure CSS styles are applied first
+function closePhoto(){
+  photoModal.style.display = "none";
+}
+
+function nextPhoto(){
+  photoIndex = (photoIndex + 1) % photos.length;
+  showPhoto(photoIndex);
+}
+
+function prevPhoto(){
+  photoIndex = (photoIndex - 1 + photos.length) % photos.length;
+  showPhoto(photoIndex);
+}
+
+/* swipe support */
+let startX = 0;
+
+photoModal.addEventListener("touchstart", e=>{
+  startX = e.touches[0].clientX;
+});
+
+photoModal.addEventListener("touchend", e=>{
+  const diff = e.changedTouches[0].clientX - startX;
+  if(Math.abs(diff) < 40) return;
+  diff < 0 ? nextPhoto() : prevPhoto();
+});
+
+/* =====================================================
+   Birthday Animation
+===================================================== */
+/* ================= BIRTHDAY APERTURE LOGIC ================= */
+/* =====================================================
+   Birthday Animation — SCROLL LOGIC (FIXED)
+===================================================== */
+function centerSecondCardAfterReveal(wrapper) {
+  const cards = wrapper.querySelectorAll(".birthday-card-container");
+  if (!cards[1]) return;
+
+  // Wait until card has non-zero width
+  const waitForSize = () => {
+    const rect = cards[1].getBoundingClientRect();
+    if (rect.width > 10) {
+      cards[1].scrollIntoView({
+        inline: "center",
+        block: "nearest"
+      });
+    } else {
+      requestAnimationFrame(waitForSize);
+    }
+  };
+
+  waitForSize();
+}
+
+function forceBirthdayScroll(wrapper) {
+
+  // 🚫 Desktop: no vertical scrolling at all
+  if (window.matchMedia("(min-width: 901px)").matches) {
+    wrapper.style.minHeight = "";
+    wrapper.style.paddingBottom = "0px";
+    return;
+  }
+
+  const cards = wrapper.querySelectorAll(".birthday-card-container");
+  if (!cards.length) return;
+
+  // Measure real card height AFTER layout
+  const firstCardRect = cards[0].getBoundingClientRect();
+  const cardHeight = firstCardRect.height;
+
+  const style = getComputedStyle(wrapper);
+  const gap = parseFloat(style.rowGap || style.gap || 0);
+
+  // Total stack height of cards
+  const contentHeight =
+    (cardHeight * cards.length) +
+    (gap * (cards.length - 1));
+
+  // Visible space available inside wrapper
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const availableHeight = wrapperRect.height;
+
+  /*
+    If cards fit → center naturally (no forced height)
+    If cards overflow → allow scroll just enough
+  */
+  if (contentHeight <= availableHeight) {
+    //wrapper.style.minHeight = "100%";
+    wrapper.style.minHeight = ""; //only need above line if card scroll not working
+    wrapper.style.paddingBottom = "0px";
+  } else {
+    wrapper.style.minHeight = contentHeight + "px";
+    wrapper.style.paddingBottom = "20vh"; // small breathing room, no dead zone
   }
 }
 
-function showPhoto(i) {
-  photoViewer.src = photos[i].src;
-}
-function closePhoto(){ photoModal.style.display = "none"; }
-function nextPhoto(){ photoIndex = (photoIndex + 1) % photos.length; showPhoto(photoIndex); }
-function prevPhoto(){ photoIndex = (photoIndex - 1 + photos.length) % photos.length; showPhoto(photoIndex); }
+function openBirthday() {
+  hideAll();
 
-function stopEffects(){
-  const bAudio = document.getElementById("birthdayAudio");
-  const cAudio = document.getElementById("christmasAudio");
-  bAudio.pause(); cAudio.pause();
-  bAudio.currentTime = 0; cAudio.currentTime = 0;
+  const page = document.getElementById("cardPage");
+  page.style.display = "block";
+  page.classList.add("scroll-page");
+
+  document.body.classList.add("birthday-bg");
+
+  if (bdayAudio) bdayAudio.play();
+  startFireworks();
+
+  const wrapper = document.getElementById("bdayWrapper");
+  const flash = document.getElementById("bdayFlash");
+
+  wrapper.innerHTML = "";
+
+  const images = [
+    "Images/Birthday_2024_1.png",
+    "Images/Birthday_2024_2.png",
+    "Images/Birthday_2024_3.png",
+  ];
+
+  // Flash
+  flash.classList.remove("run-flash");
+  void flash.offsetWidth;
+  flash.classList.add("run-flash");
+
+  images.forEach((src, index) => {
+    const container = document.createElement("div");
+    container.className = "birthday-card-container";
+
+    container.style.animationDelay = index * 0.25 + "s";
+    container.style.animationDuration = 4 + Math.random() * 2 + "s";
+
+    const img = document.createElement("img");
+    img.src = src;
+    img.className = "card-photo";
+
+    container.appendChild(img);
+    wrapper.appendChild(container);
+
+    setTimeout(() => {
+      container.classList.add("aperture-in");
+    }, 50);
+  });
+
+  // ✅ Measure AFTER everything is painted
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      forceBirthdayScroll(wrapper);
+
+      // Only call centerSecondCardAfterReveal on mobile landscape
+        if (window.matchMedia("(max-width: 900px) and (orientation: landscape)").matches) {
+        centerSecondCardAfterReveal(wrapper);
+        }
+    });
+  });
 }
 
-function logout(){ window.location.replace("login.html"); }
+function openChristmas() {
+  hideAll();
+
+  const page = document.getElementById("christmasCardPage");
+  page.style.display = "block";
+  page.classList.add("scroll-page");
+
+  document.body.classList.add("christmas-bg");
+
+  if (xmasAudio) xmasAudio.play();
+  startSnow();
+  startFireworks();
+
+  const wrapper = document.getElementById("xmasWrapper");
+  const flash = document.getElementById("xmasFlash");
+
+  wrapper.innerHTML = "";
+
+  const images = [
+    "Images/Birthday_2025_1.gif",
+    "Images/Birthday_2025_2.gif",
+    "Images/Birthday_2025_3.gif",
+  ];
+
+  // Flash
+  flash.classList.remove("run-flash");
+  void flash.offsetWidth;
+  flash.classList.add("run-flash");
+
+  images.forEach((src, index) => {
+    const container = document.createElement("div");
+    container.className = "birthday-card-container";
+
+    container.style.animationDelay = index * 0.25 + "s";
+    container.style.animationDuration = 4 + Math.random() * 2 + "s";
+
+    const img = document.createElement("img");
+    img.src = src;
+    img.className = "card-photo";
+
+    container.appendChild(img);
+    wrapper.appendChild(container);
+
+    setTimeout(() => {
+      container.classList.add("aperture-in");
+    }, 50);
+  });
+
+  // ✅ Measure AFTER everything is painted
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      forceBirthdayScroll(wrapper);
+
+      // Only call centerSecondCardAfterReveal on mobile landscape
+        if (window.matchMedia("(max-width: 900px) and (orientation: landscape)").matches) {
+        centerSecondCardAfterReveal(wrapper);
+        }
+    });
+  });
+}
+
 </script>
 </body>
 </html>

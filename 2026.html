@@ -1,4 +1,4 @@
-<!-- ================= 2026 complete -- Video page fixed - added actual cards, songs and video - added graduation page - with christmas tile commented out, will work by uncommenting that 1 line 468 ================= -->
+<!-- ================= 2026 complete up until X-mas ================= -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -501,6 +501,94 @@ body.graduation-bg{
   }
 }
 
+/* =========================================
+   CHRISTMAS TREE, STAR & BAUBLE RAIN
+========================================= */
+
+#christmasRain {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  display: none;
+}
+
+#christmasRain .christmas-rain-decoration {
+  position: absolute;
+  top: -60px;
+  left: 0;
+  line-height: 1;
+  user-select: none;
+  will-change: transform;
+  animation: christmasRainFallSway linear forwards;
+}
+
+@keyframes christmasRainFallSway {
+  0% {
+    transform: translate3d(0, -60px, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate3d(28px, 25vh, 0) rotate(12deg);
+  }
+
+  50% {
+    transform: translate3d(-22px, 50vh, 0) rotate(-12deg);
+  }
+
+  75% {
+    transform: translate3d(25px, 75vh, 0) rotate(10deg);
+  }
+
+  100% {
+    transform: translate3d(-10px, 115vh, 0) rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #christmasRain .christmas-rain-decoration {
+    animation-duration: 15s !important;
+  }
+}
+
+/* =========================================
+   CHRISTMAS RAIN — COLOURED GLOW
+========================================= */
+
+#christmasRain .christmas-rain-decoration {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
+}
+
+/* Christmas trees — emerald glow */
+#christmasRain .christmas-tree-glow {
+  filter:
+    drop-shadow(0 0 4px #39ff88)
+    drop-shadow(0 0 10px rgba(0, 255, 100, 0.75));
+}
+
+/* Stars — golden glow */
+#christmasRain .christmas-star-glow {
+  filter:
+    drop-shadow(0 0 4px #fff3a0)
+    drop-shadow(0 0 10px #ffc107)
+    drop-shadow(0 0 18px rgba(255, 180, 0, 0.7));
+}
+
+/* Baubles — red glow */
+#christmasRain .christmas-bauble-glow {
+  filter:
+    drop-shadow(0 0 4px #ff6478)
+    drop-shadow(0 0 12px rgba(255, 0, 45, 0.8));
+}
+
+/* Sparkles — icy blue-white glow */
+#christmasRain .christmas-twinkle-glow {
+  filter:
+    drop-shadow(0 0 5px white)
+    drop-shadow(0 0 12px #74dfff);
+}
+
 </style>
 
 </head>
@@ -517,7 +605,7 @@ body.graduation-bg{
 <div id="snow" class="effect-layer"></div>
 <div id="heartConfetti" class="effect-layer"></div>
 <div id="petals" class="effect-layer"></div>
-
+<div id="christmasRain" aria-hidden="true"></div>
 
 <!-- ================= HOME ================= -->
 <div class="card page" id="home" style="display:block;">
@@ -528,7 +616,7 @@ body.graduation-bg{
   <div class="tiles">
     <div class="tile" onclick="openGraduation()">👩‍🎓 Graduation</div>
     <div class="tile" onclick="openBirthday()">🎂 Birthday</div>
-    <!--<div class="tile" onclick="openChristmas()">🎄 Christmas</div>-->
+    <div class="tile" onclick="openChristmas()">🎄 Christmas</div>
   </div>
 
   <button class="back-btn" onclick="goDashboard()">Back</button>
@@ -691,7 +779,7 @@ body.graduation-bg{
 <div class="card page" id="christmasCardPage" style="display:none;">
   <!-- Stationary header -->
   <div class="card-header">
-    <h1>Memory Card 💌</h1>
+    <h1>Christmas Card 💌</h1>
     <button class="back-btn" onclick="goHome()">Back</button>
   </div>
 
@@ -701,7 +789,7 @@ body.graduation-bg{
 
       <!-- Back inner layer -->
       <div class="card-inner2">
-        <img src="Images/Christmas_2025_3.png" class="card-photo">
+        <img src="Images/Christmas_2026_3.gif" class="card-photo">
       </div>
 
       <!-- Flip card -->
@@ -709,12 +797,12 @@ body.graduation-bg{
 
         <!-- Front of card -->
         <div class="card-front">
-          <img src="Images/Christmas_2025_1.png" class="card-photo">
+          <img src="Images/Christmas_2026_1.gif" class="card-photo">
         </div>
 
         <!-- Inner card layer -->
         <div class="card-inner1">
-          <img src="Images/Christmas_2025_2.png" class="card-photo">
+          <img src="Images/Christmas_2026_2.gif" class="card-photo">
         </div>
 
       </div> <!-- end card-flip -->
@@ -819,7 +907,8 @@ function openChristmas(){
   document.getElementById("christmasCardPage").style.display="block";
 
   xmasAudio.play();
-  startSnow();
+  //startSnow();
+  startChristmasRain();
   flipChristmasCard();
 }
 
@@ -896,6 +985,7 @@ function stopEffects(){
   snow.style.display="none";
 
   stopPetals();
+  stopChristmasRain();
 
   /* audio */
   bdayAudio.pause();
@@ -966,23 +1056,6 @@ function startSnow(){
   },150);
 }
 
-/* =====================================================
-   FLOWERS / PETALS ANIMATION
-===================================================== */
-/*function startPetals(){
-  petals.style.display="block";
-  petalInterval=setInterval(()=>{
-    const p=document.createElement("div");
-    p.className="petal";
-    p.style.left=Math.random()*100+"vw";
-    p.style.fontSize=(12+Math.random()*12)+"px";
-    p.style.animationDuration=(4+Math.random()*3)+"s";
-    p.textContent="🌸";
-    petals.appendChild(p);
-    setTimeout(()=>p.remove(),7000);
-  },200);
-}*/
-
 function startPetals() {
   petals.style.display = "block";
 
@@ -1013,6 +1086,115 @@ function startPetals() {
 }
 
 function stopPetals(){ if(petalInterval){ clearInterval(petalInterval); petalInterval=null; } petals.innerHTML=""; }
+
+/* =========================================
+   CHRISTMAS TREE, STAR & BAUBLE RAIN
+========================================= */
+
+const christmasRain =
+  document.getElementById("christmasRain");
+
+let christmasRainInterval = null;
+
+function createChristmasRainDecoration() {
+  if (
+    !christmasRain ||
+    christmasRain.style.display === "none"
+  ) {
+    return;
+  }
+
+  const decoration = document.createElement("span");
+
+  decoration.className = "christmas-rain-decoration";
+
+  // Available Christmas decorations
+  const decorations = [
+    { symbol: "🎄", weight: 3 },
+    { symbol: "⭐", weight: 3 },
+    { symbol: "✨", weight: 2 },
+    { symbol: "🎁", weight: 1 },
+    { symbol: "⛄", weight: 2 }
+  ];
+
+  // Randomly select a decoration using its weight
+  const totalWeight = decorations.reduce(
+    (sum, item) => sum + item.weight,
+    0
+  );
+
+  let pick = Math.random() * totalWeight;
+  let chosen = decorations[0];
+
+  for (const item of decorations) {
+    pick -= item.weight;
+
+    if (pick < 0) {
+      chosen = item;
+      break;
+    }
+  }
+
+  decoration.textContent = chosen.symbol;
+
+  // Apply the appropriate coloured glow
+  if (chosen.symbol === "🎄") {
+    decoration.classList.add("christmas-tree-glow");
+  } else if (chosen.symbol === "⭐") {
+    decoration.classList.add("christmas-star-glow");
+  } else if (chosen.symbol === "🎁") {
+    decoration.classList.add("christmas-bauble-glow");
+  } else {
+    decoration.classList.add("christmas-twinkle-glow");
+  }
+
+  // Random size and falling speed
+  const size = 12 + Math.random() * 18;
+  const duration = 7 + Math.random() * 7;
+
+  decoration.style.left = Math.random() * 96 + "vw";
+  decoration.style.fontSize = size + "px";
+  decoration.style.animationDuration = duration + "s";
+
+  // Add decoration to the Christmas effect layer
+  christmasRain.appendChild(decoration);
+
+  // Remove it after the fall finishes
+  setTimeout(() => {
+    decoration.remove();
+  }, duration * 1000);
+}
+
+function startChristmasRain() {
+  if (!christmasRain) return;
+
+  christmasRain.style.display = "block";
+
+  if (christmasRainInterval) return;
+
+  // Populate the screen gradually at startup
+  for (let i = 0; i < 12; i++) {
+    setTimeout(createChristmasRainDecoration, i * 180);
+  }
+
+  // Continue falling until the effect is stopped
+  christmasRainInterval = setInterval(
+    createChristmasRainDecoration,
+    350
+  );
+}
+
+function stopChristmasRain() {
+  if (christmasRainInterval) {
+    clearInterval(christmasRainInterval);
+    christmasRainInterval = null;
+  }
+
+  if (christmasRain) {
+    christmasRain.innerHTML = "";
+    christmasRain.style.display = "none";
+  }
+}
 
 /* =====================================================
    RESPONSIVE CARD FLIP FUNCTIONS
